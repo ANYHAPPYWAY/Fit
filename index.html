@@ -1093,5 +1093,132 @@
     }
   })();
 </script>
+<style>
+  /* Общий вид страницы */
+  body {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    color: #eaeaf0;
+    line-height: 1.5;
+    background: radial-gradient(circle at top, #2a1a14 0%, #0f0f14 60%);
+  }
+
+  h2 { color: #ff7a1a; margin-top: 32px; letter-spacing: 0.5px; }
+  h3, h4 { color: #ffb37a; }
+  a { color: #ff9a4d; }
+
+  /* Поля ввода и выпадающие списки */
+  input, select, textarea {
+    background: #23232d;
+    color: #f5f5f5;
+    border: 1px solid #3a3a48;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 15px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #ff7a1a;
+    box-shadow: 0 0 0 3px rgba(255, 122, 26, 0.25);
+  }
+  input[type="checkbox"] { accent-color: #ff7a1a; width: 16px; height: 16px; padding: 0; }
+  option { background: #23232d; color: #f5f5f5; }
+
+  /* Обычные кнопки */
+  button {
+    background: linear-gradient(135deg, #ff7a1a, #ff4d4d);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  }
+  button:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(255, 122, 26, 0.35); }
+  button:active { transform: translateY(0); }
+  button:disabled { opacity: 0.5; cursor: default; transform: none; box-shadow: none; }
+
+  /* Анимация появления */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  section { animation: fadeUp 0.5s ease backwards; }
+
+  /* Блок входа */
+  #auth-box {
+    background: #1c1c26 !important;
+    border: 1px solid #2e2e3a;
+    border-radius: 14px;
+    animation: fadeUp 0.5s ease backwards;
+  }
+
+  /* Карточки зон */
+  .zone {
+    background: #1c1c26;
+    border: 1px solid #2e2e3a;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    margin-bottom: 12px;
+    animation: fadeUp 0.5s ease backwards;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .zone:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); }
+
+  .zone-header {
+    background: transparent;
+    color: #f5f5f5;
+    text-align: left;
+    width: 100%;
+    font-size: 17px;
+    font-weight: 600;
+    border-radius: 0;
+    padding: 14px 16px;
+    box-shadow: none;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .zone-header:hover { background: rgba(255, 122, 26, 0.12); color: #ffb37a; transform: none; box-shadow: none; }
+
+  .zone-list { padding: 4px 12px 12px 12px; }
+
+  /* Упражнения внутри зоны */
+  .exercise-link {
+    display: block;
+    background: none;
+    color: #ff9a4d;
+    text-decoration: none;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 15px;
+    text-align: left;
+    box-shadow: none;
+    transition: background 0.2s ease, color 0.2s ease, padding-left 0.2s ease;
+  }
+  .exercise-link:hover { background: rgba(255, 122, 26, 0.12); color: #ffd1a8; transform: none; box-shadow: none; padding-left: 16px; }
+
+  /* Окно с видео */
+  #video-modal { backdrop-filter: blur(4px); }
+  #video-box {
+    background: #1c1c26;
+    color: #f5f5f5;
+    border: 1px solid #2e2e3a;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    animation: fadeUp 0.3s ease backwards;
+  }
+  #video-box h3 { color: #ff7a1a; }
+  #video-frame { border-radius: 10px; }
+
+  /* Для тех, кто выключил движение в настройках телефона или системы */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
 </body>
 </html>
