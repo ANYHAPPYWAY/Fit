@@ -109,57 +109,198 @@
 </script>
   <h1>Привет! Это приложение для тренировок</h1>
   <p>Скоро здесь появятся упражнения.
-    <h2>Группы мышц</h2>
+   <style>
+  .zone { margin-bottom: 10px; border: 1px solid #ccc; border-radius: 6px; }
+  .zone-header { width: 100%; text-align: left; padding: 10px; font-size: 16px; font-weight: bold; background: #f3f3f3; border: none; cursor: pointer; }
+  .zone-list { display: none; padding: 6px 12px 10px 12px; }
+  .zone.open .zone-list { display: block; }
+  .exercise-link { display: block; background: none; border: none; padding: 4px 0; color: #c0392b; text-decoration: underline; cursor: pointer; font-size: 15px; }
+  #video-modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); z-index: 1000; align-items: center; justify-content: center; }
+  #video-modal.open { display: flex; }
+  #video-box { background: #fff; padding: 16px; border-radius: 8px; width: 90%; max-width: 720px; }
+  #video-frame { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; margin: 10px 0; }
+  #video-box button, #video-box a { margin: 4px 6px 4px 0; }
+</style>
 
-<section>
-  <h3>Грудь</h3>
-  <ul>
-    <li>Жим лёжа</li>
-    <li>Отжимания</li>
-  </ul>
-</section>
+<h2>Группы мышц</h2>
+<p>Нажми на зону, чтобы увидеть упражнения. Нажми на упражнение, чтобы открыть видео.</p>
+<div id="zones-box"></div>
 
-<section>
-  <h3>Спина</h3>
-  <ul>
-    <li>Подтягивания</li>
-    <li>Тяга гантели в наклоне</li>
-  </ul>
-</section>
+<div id="video-modal">
+  <div id="video-box">
+    <h3 id="video-title"></h3>
+    <div id="video-buttons"></div>
+    <iframe id="video-frame" allowfullscreen></iframe>
+    <p id="video-empty"></p>
+    <button type="button" id="video-close">Закрыть</button>
+  </div>
+</div>
 
-<section>
-  <h3>Ноги</h3>
-  <ul>
-    <li>Приседания</li>
-    <li>Выпады</li>
-  </ul>
-</section>
+<script>
+  (function () {
+    // ===== ВСЕ ЗОНЫ И УПРАЖНЕНИЯ ТОЛЬКО ЗДЕСЬ =====
+    // Новое упражнение: добавь строку в нужную зону.
+    // Новая зона: добавь блок { name: '...', exercises: [ ... ] }.
+    // Ссылки youtube, rutube, vk пока пустые. Пустая ссылка = кнопка не показывается.
+    // Форматы для встраивания:
+    // YouTube: https://www.youtube.com/embed/КОД
+    // RuTube:  https://rutube.ru/play/embed/КОД
+    // VK:      https://vk.com/video_ext.php?oid=-111&id=222
+    const ZONES = [
+      {
+        name: 'Грудь',
+        exercises: [
+          { name: 'Жим лёжа', youtube: '', rutube: '', vk: '' },
+          { name: 'Отжимания', youtube: '', rutube: '', vk: '' }
+        ]
+      },
+      {
+        name: 'Спина',
+        exercises: [
+          { name: 'Подтягивания', youtube: '', rutube: '', vk: '' },
+          { name: 'Тяга гантели в наклоне', youtube: '', rutube: '', vk: '' }
+        ]
+      },
+      {
+        name: 'Ноги',
+        exercises: [
+          { name: 'Приседания', youtube: '', rutube: '', vk: '' },
+          { name: 'Выпады', youtube: '', rutube: '', vk: '' }
+        ]
+      },
+      {
+        name: 'Плечи',
+        exercises: [
+          { name: 'Жим гантелей сидя', youtube: '', rutube: '', vk: '' },
+          { name: 'Подъём гантелей в стороны', youtube: '', rutube: '', vk: '' }
+        ]
+      },
+      {
+        name: 'Руки',
+        exercises: [
+          { name: 'Сгибание рук с гантелями', youtube: '', rutube: '', vk: '' },
+          { name: 'Разгибание рук на блоке', youtube: '', rutube: '', vk: '' }
+        ]
+      },
+      {
+        name: 'Пресс',
+        exercises: [
+          { name: 'Скручивания', youtube: '', rutube: '', vk: '' },
+          { name: 'Планка', youtube: '', rutube: '', vk: '' }
+        ]
+      }
+    ];
 
-<section>
-  <h3>Плечи</h3>
-  <ul>
-    <li>Жим гантелей сидя</li>
-    <li>Подъём гантелей в стороны</li>
-  </ul>
-</section>
+    const LABELS = { youtube: 'YouTube', rutube: 'RuTube', vk: 'VK Видео' };
 
-<section>
-  <h3>Руки</h3>
-  <ul>
-    <li>Сгибание рук с гантелями</li>
-    <li>Разгибание рук на блоке</li>
-  </ul>
-</section>
+    const modal = document.getElementById('video-modal');
+    const frame = document.getElementById('video-frame');
+    const titleBox = document.getElementById('video-title');
+    const buttonsBox = document.getElementById('video-buttons');
+    const emptyBox = document.getElementById('video-empty');
 
-<section>
-  <h3>Пресс</h3>
-  <ul>
-    <li>Скручивания</li>
-    <li>Планка</li>
-  </ul>
-</section>
-  </p>
+    // Закрываем окно и останавливаем видео
+    function closeModal() {
+      modal.classList.remove('open');
+      frame.src = '';
+    }
 
+    // Открываем окно для одного упражнения
+    function openVideo(ex) {
+      const services = Object.keys(LABELS).filter(function (key) {
+        return ex[key];
+      });
+
+      titleBox.textContent = ex.name;
+      buttonsBox.innerHTML = '';
+      emptyBox.innerHTML = '';
+      frame.src = '';
+
+      if (services.length === 0) {
+        frame.style.display = 'none';
+        emptyBox.textContent = 'Видео для этого упражнения ещё не добавлено. ';
+        const search = document.createElement('a');
+        search.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ex.name + ' техника');
+        search.target = '_blank';
+        search.rel = 'noopener';
+        search.textContent = 'Найти на YouTube';
+        emptyBox.appendChild(search);
+      } else {
+        frame.style.display = 'block';
+
+        const openLink = document.createElement('a');
+        openLink.target = '_blank';
+        openLink.rel = 'noopener';
+        openLink.textContent = 'Открыть на сайте';
+
+        const show = function (key) {
+          frame.src = ex[key];
+          openLink.href = ex[key];
+        };
+
+        services.forEach(function (key) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = LABELS[key];
+          button.addEventListener('click', function () {
+            show(key);
+          });
+          buttonsBox.appendChild(button);
+        });
+
+        buttonsBox.appendChild(openLink);
+        show(services[0]);
+      }
+
+      modal.classList.add('open');
+    }
+
+    // Закрытие: кнопка, клик по затемнённому фону и клавиша Escape
+    document.getElementById('video-close').addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Строим зоны: заголовок-кнопка и список упражнений внутри
+    const zonesBox = document.getElementById('zones-box');
+
+    ZONES.forEach(function (zone) {
+      const box = document.createElement('div');
+      box.className = 'zone';
+
+      const header = document.createElement('button');
+      header.type = 'button';
+      header.className = 'zone-header';
+      header.textContent = zone.name + ' (' + zone.exercises.length + ')';
+
+      const list = document.createElement('div');
+      list.className = 'zone-list';
+
+      zone.exercises.forEach(function (ex) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'exercise-link';
+        button.textContent = ex.name;
+        button.addEventListener('click', function () {
+          openVideo(ex);
+        });
+        list.appendChild(button);
+      });
+
+      // Нажатие на зону открывает или закрывает её список
+      header.addEventListener('click', function () {
+        box.classList.toggle('open');
+      });
+
+      box.appendChild(header);
+      box.appendChild(list);
+      zonesBox.appendChild(box);
+    });
+  })();
+</script>
 <h2>Тренировочные планы</h2>
 <div>
   <label>
@@ -211,6 +352,7 @@
       const { data, error } = await supabaseClient
         .from('plans')
         .select('*')
+        .eq('user_id', sessionData.session.user.id)
         .order('created_at', { ascending: true });
 
       if (error) {
@@ -475,5 +617,440 @@
     loadHistory();
   })();
 </script>
+<h2>Друзья</h2>
+<div>
+  <p>Твой код друга: <b id="friend-my-code">...</b></p>
+  <p>Отправь этот код другу. Не отдавай его тем, кому не доверяешь.</p>
+  <label>
+    Твоё имя для друзей:
+    <input type="text" id="friend-nickname" placeholder="например, Тест">
+  </label>
+  <button type="button" id="friend-nickname-save">Сохранить имя</button>
+</div>
+<br>
+<div>
+  <label>
+    Код друга:
+    <input type="text" id="friend-code-input" placeholder="8 символов">
+  </label>
+  <button type="button" id="friend-add">Добавить друга</button>
+</div>
+<p id="friend-status"></p>
+<h3>Мои друзья</h3>
+<ul id="friends-list"></ul>
+
+<script>
+  (async function () {
+    const myCodeBox = document.getElementById('friend-my-code');
+    const nicknameInput = document.getElementById('friend-nickname');
+    const nicknameSave = document.getElementById('friend-nickname-save');
+    const codeInput = document.getElementById('friend-code-input');
+    const addButton = document.getElementById('friend-add');
+    const statusBox = document.getElementById('friend-status');
+    const friendsList = document.getElementById('friends-list');
+
+    let myUserId = null;
+
+    // Берём свой профиль. Если его ещё нет, создаём.
+    async function getOrCreateProfile(userId) {
+      const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('nickname, friend_code')
+        .eq('user_id', userId)
+        .maybeSingle();
+      if (error) return { error: error };
+      if (data) return { data: data };
+
+      const { data: created, error: insertError } = await supabaseClient
+        .from('profiles')
+        .insert({ user_id: userId })
+        .select('nickname, friend_code')
+        .single();
+      return { data: created, error: insertError };
+    }
+
+    // Обновляем весь блок: свой код, имя и список друзей
+    async function refresh() {
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      const session = sessionData.session;
+
+      if (!session) {
+        myUserId = null;
+        myCodeBox.textContent = '(войди в аккаунт)';
+        friendsList.innerHTML = '';
+        return;
+      }
+
+      myUserId = session.user.id;
+
+      const { data: me, error: meError } = await getOrCreateProfile(myUserId);
+      if (meError) {
+        statusBox.textContent = 'Ошибка профиля: ' + meError.message;
+        return;
+      }
+      myCodeBox.textContent = me.friend_code;
+      nicknameInput.value = me.nickname;
+
+      // Вижу себя и друзей. Чужих профилей база не отдаст.
+      const { data: people, error: peopleError } = await supabaseClient
+        .from('profiles')
+        .select('user_id, nickname');
+
+      friendsList.innerHTML = '';
+      if (peopleError) {
+        statusBox.textContent = 'Ошибка загрузки друзей: ' + peopleError.message;
+        return;
+      }
+
+      const friends = people.filter(function (p) {
+        return p.user_id !== myUserId;
+      });
+
+      if (friends.length === 0) {
+        const empty = document.createElement('li');
+        empty.textContent = 'Друзей пока нет.';
+        friendsList.appendChild(empty);
+        return;
+      }
+
+      friends.forEach(function (friend) {
+        const item = document.createElement('li');
+        item.textContent = friend.nickname;
+        friendsList.appendChild(item);
+      });
+    }
+
+    // Кнопка «Сохранить имя»
+    nicknameSave.addEventListener('click', async function () {
+      if (!myUserId) {
+        alert('Сначала войди в аккаунт');
+        return;
+      }
+      const name = nicknameInput.value.trim();
+      if (name === '') {
+        alert('Напиши имя');
+        return;
+      }
+      const { error } = await supabaseClient
+        .from('profiles')
+        .update({ nickname: name })
+        .eq('user_id', myUserId);
+
+      if (error) {
+        alert('Ошибка: ' + error.message);
+        return;
+      }
+      statusBox.textContent = 'Имя сохранено.';
+      refresh();
+    });
+
+    // Кнопка «Добавить друга»
+    addButton.addEventListener('click', async function () {
+      if (!myUserId) {
+        alert('Сначала войди в аккаунт');
+        return;
+      }
+      const code = codeInput.value.trim().toLowerCase();
+      if (code === '') {
+        alert('Напиши код друга');
+        return;
+      }
+
+      const { data: result, error } = await supabaseClient.rpc('add_friend_by_code', { code: code });
+      if (error) {
+        alert('Ошибка: ' + error.message);
+        return;
+      }
+
+      if (result === 'ok') {
+        statusBox.textContent = 'Друг добавлен!';
+        codeInput.value = '';
+      } else if (result === 'self') {
+        alert('Это твой собственный код');
+      } else {
+        alert('Такой код не найден. Проверь его.');
+      }
+      refresh();
+    });
+
+    // Обновляем блок при входе и выходе
+    supabaseClient.auth.onAuthStateChange(function () {
+      refresh();
+    });
+
+    refresh();
+  })();
+</script>
+<h2>Поделиться планами с друзьями</h2>
+<p>Друзья видят только те планы, которые ты отметил. По умолчанию все планы закрыты.</p>
+<div id="share-list"></div>
+
+<script>
+  (async function () {
+    const shareList = document.getElementById('share-list');
+
+    // Показываем свои планы и кнопку «Поделиться» у каждого
+    async function loadShareList() {
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      if (!sessionData.session) {
+        shareList.textContent = 'Войди в аккаунт, чтобы делиться планами.';
+        return;
+      }
+      const myId = sessionData.session.user.id;
+
+      const { data, error } = await supabaseClient
+        .from('plans')
+        .select('id, name, shared')
+        .eq('user_id', myId)
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        shareList.textContent = 'Ошибка: ' + error.message;
+        return;
+      }
+
+      shareList.innerHTML = '';
+      if (data.length === 0) {
+        shareList.textContent = 'Сначала создай план.';
+        return;
+      }
+
+      data.forEach(function (plan) {
+        const row = document.createElement('div');
+        row.style.marginBottom = '8px';
+
+        const text = document.createElement('span');
+        text.textContent = plan.name + ' — ' + (plan.shared ? 'виден друзьям' : 'только я') + ' ';
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = plan.shared ? 'Скрыть от друзей' : 'Поделиться';
+
+        button.addEventListener('click', async function () {
+          const { error: updateError } = await supabaseClient
+            .from('plans')
+            .update({ shared: !plan.shared })
+            .eq('id', plan.id);
+
+          if (updateError) {
+            alert('Ошибка: ' + updateError.message);
+            return;
+          }
+          loadShareList();
+        });
+
+        row.appendChild(text);
+        row.appendChild(button);
+        shareList.appendChild(row);
+      });
+    }
+
+    // Обновляем список при входе и выходе
+    supabaseClient.auth.onAuthStateChange(function () {
+      loadShareList();
+    });
+
+    loadShareList();
+  })();
+</script>
+<h2>Поделиться планами с друзьями</h2>
+<p>Друзья видят только те планы, которые ты отметил. По умолчанию все планы закрыты.</p>
+<div id="share-list"></div>
+
+<script>
+  (async function () {
+    const shareList = document.getElementById('share-list');
+
+    // Показываем свои планы и кнопку «Поделиться» у каждого
+    async function loadShareList() {
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      if (!sessionData.session) {
+        shareList.textContent = 'Войди в аккаунт, чтобы делиться планами.';
+        return;
+      }
+      const myId = sessionData.session.user.id;
+
+      const { data, error } = await supabaseClient
+        .from('plans')
+        .select('id, name, shared')
+        .eq('user_id', myId)
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        shareList.textContent = 'Ошибка: ' + error.message;
+        return;
+      }
+
+      shareList.innerHTML = '';
+      if (data.length === 0) {
+        shareList.textContent = 'Сначала создай план.';
+        return;
+      }
+
+      data.forEach(function (plan) {
+        const row = document.createElement('div');
+        row.style.marginBottom = '8px';
+
+        const text = document.createElement('span');
+        text.textContent = plan.name + ' — ' + (plan.shared ? 'виден друзьям' : 'только я') + ' ';
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = plan.shared ? 'Скрыть от друзей' : 'Поделиться';
+
+        button.addEventListener('click', async function () {
+          const { error: updateError } = await supabaseClient
+            .from('plans')
+            .update({ shared: !plan.shared })
+            .eq('id', plan.id);
+
+          if (updateError) {
+            alert('Ошибка: ' + updateError.message);
+            return;
+          }
+          loadShareList();
+        });
+
+        row.appendChild(text);
+        row.appendChild(button);
+        shareList.appendChild(row);
+      });
+    }
+
+    // Обновляем список при входе и выходе
+    supabaseClient.auth.onAuthStateChange(function () {
+      loadShareList();
+    });
+
+    loadShareList();
+  })();
+</script>
+<style>
+  /* Общий вид страницы */
+  body {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    color: #eaeaf0;
+    line-height: 1.5;
+    background: radial-gradient(circle at top, #2a1a14 0%, #0f0f14 60%);
+  }
+
+  h2 { color: #ff7a1a; margin-top: 32px; letter-spacing: 0.5px; }
+  h3, h4 { color: #ffb37a; }
+  a { color: #ff9a4d; }
+
+  /* Поля ввода и выпадающие списки */
+  input, select, textarea {
+    background: #23232d;
+    color: #f5f5f5;
+    border: 1px solid #3a3a48;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 15px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #ff7a1a;
+    box-shadow: 0 0 0 3px rgba(255, 122, 26, 0.25);
+  }
+  input[type="checkbox"] { accent-color: #ff7a1a; width: 16px; height: 16px; padding: 0; }
+  option { background: #23232d; color: #f5f5f5; }
+
+  /* Обычные кнопки */
+  button {
+    background: linear-gradient(135deg, #ff7a1a, #ff4d4d);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  }
+  button:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(255, 122, 26, 0.35); }
+  button:active { transform: translateY(0); }
+  button:disabled { opacity: 0.5; cursor: default; transform: none; box-shadow: none; }
+
+  /* Анимация появления */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  section { animation: fadeUp 0.5s ease backwards; }
+
+  /* Блок входа */
+  #auth-box {
+    background: #1c1c26 !important;
+    border: 1px solid #2e2e3a;
+    border-radius: 14px;
+    animation: fadeUp 0.5s ease backwards;
+  }
+
+  /* Карточки зон */
+  .zone {
+    background: #1c1c26;
+    border: 1px solid #2e2e3a;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    margin-bottom: 12px;
+    animation: fadeUp 0.5s ease backwards;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .zone:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); }
+
+  .zone-header {
+    background: transparent;
+    color: #f5f5f5;
+    text-align: left;
+    width: 100%;
+    font-size: 17px;
+    font-weight: 600;
+    border-radius: 0;
+    padding: 14px 16px;
+    box-shadow: none;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .zone-header:hover { background: rgba(255, 122, 26, 0.12); color: #ffb37a; transform: none; box-shadow: none; }
+
+  .zone-list { padding: 4px 12px 12px 12px; }
+
+  /* Упражнения внутри зоны */
+  .exercise-link {
+    display: block;
+    background: none;
+    color: #ff9a4d;
+    text-decoration: none;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 15px;
+    text-align: left;
+    box-shadow: none;
+    transition: background 0.2s ease, color 0.2s ease, padding-left 0.2s ease;
+  }
+  .exercise-link:hover { background: rgba(255, 122, 26, 0.12); color: #ffd1a8; transform: none; box-shadow: none; padding-left: 16px; }
+
+  /* Окно с видео */
+  #video-modal { backdrop-filter: blur(4px); }
+  #video-box {
+    background: #1c1c26;
+    color: #f5f5f5;
+    border: 1px solid #2e2e3a;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    animation: fadeUp 0.3s ease backwards;
+  }
+  #video-box h3 { color: #ff7a1a; }
+  #video-frame { border-radius: 10px; }
+
+  /* Для тех, кто выключил движение в настройках телефона или системы */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
 </body>
 </html>
