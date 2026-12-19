@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%">
+      <stop offset="0%" stop-color="#1f6b1f"/>
+      <stop offset="100%" stop-color="#050f08"/>
+    </radialGradient>
+    <clipPath id="ballClip">
+      <ellipse cx="256" cy="215" rx="190" ry="115"/>
+    </clipPath>
+  </defs>
+
+  <!-- Фон -->
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <!-- Свечение за мячом -->
+  <circle cx="256" cy="215" r="200" fill="#39ff14" opacity="0.12"/>
+
+  <!-- Мяч -->
+  <ellipse cx="256" cy="215" rx="190" ry="115" fill="#f7f7f2"/>
+  <g clip-path="url(#ballClip)">
+    <path d="M60 135 Q256 45 452 135 L452 160 Q256 70 60 160 Z" fill="#1b7a2b"/>
+    <path d="M60 172 Q256 82 452 172 L452 180 Q256 90 60 180 Z" fill="#d4a017"/>
+    <path d="M60 250 Q256 160 452 250 L452 275 Q256 185 60 275 Z" fill="#1b7a2b"/>
+    <path d="M60 287 Q256 197 452 287 L452 295 Q256 205 60 295 Z" fill="#d4a017"/>
+  </g>
+  <ellipse cx="256" cy="215" rx="190" ry="115" fill="none" stroke="#d4a017" stroke-width="8"/>
+
+  <!-- Щит -->
+  <path d="M196 170 H316 V240 Q316 292 256 312 Q196 292 196 240 Z" fill="#1b7a2b" stroke="#d4a017" stroke-width="6"/>
+  <text x="256" y="226" font-family="Arial, sans-serif" font-size="56" font-weight="bold" fill="#ffffff" text-anchor="middle">РК</text>
+  <text x="256" y="268" font-family="Arial, sans-serif" font-size="26" font-weight="bold" fill="#d4a017" text-anchor="middle">1960</text>
+
+  <!-- Надпись -->
+  <text x="256" y="425" font-family="Arial, sans-serif" font-size="46" font-weight="bold" fill="#ffffff" text-anchor="middle">ТАГАНИЙ-РОГ</text>
+  <rect x="150" y="445" width="212" height="6" rx="3" fill="#d4a017"/>
+</svg>
