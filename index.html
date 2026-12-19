@@ -109,7 +109,7 @@
 </script>
   <h1>Привет! Это приложение для тренировок</h1>
   <p>Скоро здесь появятся упражнения.
-   <style>
+    <style>
   .zone { margin-bottom: 10px; border: 1px solid #ccc; border-radius: 6px; }
   .zone-header { width: 100%; text-align: left; padding: 10px; font-size: 16px; font-weight: bold; background: #f3f3f3; border: none; cursor: pointer; }
   .zone-list { display: none; padding: 6px 12px 10px 12px; }
@@ -301,6 +301,7 @@
     });
   })();
 </script>
+
 <h2>Тренировочные планы</h2>
 <div>
   <label>
@@ -926,131 +927,171 @@
   })();
 </script>
 <style>
-  /* Общий вид страницы */
-  body {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 16px;
-    min-height: 100vh;
-    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-    color: #eaeaf0;
-    line-height: 1.5;
-    background: radial-gradient(circle at top, #2a1a14 0%, #0f0f14 60%);
-  }
-
-  h2 { color: #ff7a1a; margin-top: 32px; letter-spacing: 0.5px; }
-  h3, h4 { color: #ffb37a; }
-  a { color: #ff9a4d; }
-
-  /* Поля ввода и выпадающие списки */
-  input, select, textarea {
-    background: #23232d;
-    color: #f5f5f5;
-    border: 1px solid #3a3a48;
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 15px;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
-  }
-  input:focus, select:focus, textarea:focus {
-    outline: none;
-    border-color: #ff7a1a;
-    box-shadow: 0 0 0 3px rgba(255, 122, 26, 0.25);
-  }
-  input[type="checkbox"] { accent-color: #ff7a1a; width: 16px; height: 16px; padding: 0; }
-  option { background: #23232d; color: #f5f5f5; }
-
-  /* Обычные кнопки */
-  button {
-    background: linear-gradient(135deg, #ff7a1a, #ff4d4d);
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    padding: 10px 16px;
-    font-size: 15px;
-    cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-  }
-  button:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(255, 122, 26, 0.35); }
-  button:active { transform: translateY(0); }
-  button:disabled { opacity: 0.5; cursor: default; transform: none; box-shadow: none; }
-
-  /* Анимация появления */
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: none; }
-  }
-  section { animation: fadeUp 0.5s ease backwards; }
-
-  /* Блок входа */
-  #auth-box {
-    background: #1c1c26 !important;
-    border: 1px solid #2e2e3a;
-    border-radius: 14px;
-    animation: fadeUp 0.5s ease backwards;
-  }
-
-  /* Карточки зон */
-  .zone {
-    background: #1c1c26;
-    border: 1px solid #2e2e3a;
-    border-radius: 14px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
-    overflow: hidden;
-    margin-bottom: 12px;
-    animation: fadeUp 0.5s ease backwards;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-  }
-  .zone:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); }
-
-  .zone-header {
-    background: transparent;
-    color: #f5f5f5;
-    text-align: left;
-    width: 100%;
-    font-size: 17px;
-    font-weight: 600;
-    border-radius: 0;
-    padding: 14px 16px;
-    box-shadow: none;
-    transition: background 0.25s ease, color 0.25s ease;
-  }
-  .zone-header:hover { background: rgba(255, 122, 26, 0.12); color: #ffb37a; transform: none; box-shadow: none; }
-
-  .zone-list { padding: 4px 12px 12px 12px; }
-
-  /* Упражнения внутри зоны */
   .exercise-link {
-    display: block;
     background: none;
-    color: #ff9a4d;
-    text-decoration: none;
-    border-radius: 6px;
-    padding: 8px 10px;
-    font-size: 15px;
-    text-align: left;
-    box-shadow: none;
-    transition: background 0.2s ease, color 0.2s ease, padding-left 0.2s ease;
+    border: none;
+    padding: 0;
+    color: #c0392b;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: inherit;
   }
-  .exercise-link:hover { background: rgba(255, 122, 26, 0.12); color: #ffd1a8; transform: none; box-shadow: none; padding-left: 16px; }
-
-  /* Окно с видео */
-  #video-modal { backdrop-filter: blur(4px); }
+  #video-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  #video-modal.open { display: flex; }
   #video-box {
-    background: #1c1c26;
-    color: #f5f5f5;
-    border: 1px solid #2e2e3a;
-    border-radius: 16px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-    animation: fadeUp 0.3s ease backwards;
+    background: #fff;
+    padding: 16px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 720px;
   }
-  #video-box h3 { color: #ff7a1a; }
-  #video-frame { border-radius: 10px; }
-
-  /* Для тех, кто выключил движение в настройках телефона или системы */
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
+  #video-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    display: block;
+    margin: 10px 0;
   }
+  #video-box button, #video-box a { margin: 4px 6px 4px 0; }
 </style>
+
+<div id="video-modal">
+  <div id="video-box">
+    <h3 id="video-title"></h3>
+    <div id="video-buttons"></div>
+    <iframe id="video-frame" allowfullscreen></iframe>
+    <p id="video-empty"></p>
+    <button type="button" id="video-close">Закрыть</button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    // ===== СПИСОК ВИДЕО =====
+    // Сюда позже вставим ссылки. Пока все пустые.
+    // Форматы для встраивания:
+    // YouTube: https://www.youtube.com/embed/КОД
+    // RuTube:  https://rutube.ru/play/embed/КОД
+    // VK:      https://vk.com/video_ext.php?oid=-111&id=222
+    const VIDEOS = {
+      'Жим лёжа': { youtube: '', rutube: '', vk: '' },
+      'Отжимания': { youtube: '', rutube: '', vk: '' },
+      'Подтягивания': { youtube: '', rutube: '', vk: '' },
+      'Тяга гантели в наклоне': { youtube: '', rutube: '', vk: '' },
+      'Приседания': { youtube: '', rutube: '', vk: '' },
+      'Выпады': { youtube: '', rutube: '', vk: '' },
+      'Жим гантелей сидя': { youtube: '', rutube: '', vk: '' },
+      'Подъём гантелей в стороны': { youtube: '', rutube: '', vk: '' },
+      'Сгибание рук с гантелями': { youtube: '', rutube: '', vk: '' },
+      'Разгибание рук на блоке': { youtube: '', rutube: '', vk: '' },
+      'Скручивания': { youtube: '', rutube: '', vk: '' },
+      'Планка': { youtube: '', rutube: '', vk: '' }
+    };
+
+    const LABELS = { youtube: 'YouTube', rutube: 'RuTube', vk: 'VK Видео' };
+
+    const modal = document.getElementById('video-modal');
+    const frame = document.getElementById('video-frame');
+    const titleBox = document.getElementById('video-title');
+    const buttonsBox = document.getElementById('video-buttons');
+    const emptyBox = document.getElementById('video-empty');
+
+    // Закрываем окно и останавливаем видео
+    function closeModal() {
+      modal.classList.remove('open');
+      frame.src = '';
+    }
+
+    // Открываем окно для упражнения
+    function openVideo(name) {
+      const links = VIDEOS[name] || {};
+      const services = Object.keys(LABELS).filter(function (key) {
+        return links[key];
+      });
+
+      titleBox.textContent = name;
+      buttonsBox.innerHTML = '';
+      emptyBox.innerHTML = '';
+      frame.src = '';
+
+      if (services.length === 0) {
+        frame.style.display = 'none';
+        emptyBox.textContent = 'Видео для этого упражнения ещё не добавлено. ';
+        const search = document.createElement('a');
+        search.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' техника');
+        search.target = '_blank';
+        search.rel = 'noopener';
+        search.textContent = 'Найти на YouTube';
+        emptyBox.appendChild(search);
+      } else {
+        frame.style.display = 'block';
+
+        const openLink = document.createElement('a');
+        openLink.target = '_blank';
+        openLink.rel = 'noopener';
+        openLink.textContent = 'Открыть на сайте';
+
+        const show = function (key) {
+          frame.src = links[key];
+          openLink.href = links[key];
+        };
+
+        services.forEach(function (key) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = LABELS[key];
+          button.addEventListener('click', function () {
+            show(key);
+          });
+          buttonsBox.appendChild(button);
+        });
+
+        buttonsBox.appendChild(openLink);
+        show(services[0]);
+      }
+
+      modal.classList.add('open');
+    }
+
+    // Закрытие: кнопка, клик по затемнённому фону и клавиша Escape
+    document.getElementById('video-close').addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Превращаем названия упражнений в «Группах мышц» в кликабельные кнопки
+    const heading = Array.from(document.querySelectorAll('h2')).find(function (h) {
+      return h.textContent.trim() === 'Группы мышц';
+    });
+
+    let node = heading ? heading.nextElementSibling : null;
+    while (node && node.tagName !== 'H2') {
+      node.querySelectorAll('li').forEach(function (li) {
+        const name = li.textContent.trim();
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'exercise-link';
+        button.textContent = name;
+        button.addEventListener('click', function () {
+          openVideo(name);
+        });
+        li.textContent = '';
+        li.appendChild(button);
+      });
+      node = node.nextElementSibling;
+    }
+  })();
+</script>
 </body>
 </html>
