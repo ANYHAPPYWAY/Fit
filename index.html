@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<script>
+  // Делает ключ для памяти браузера, привязанный к имени.
+  // Например: userKey(userKey('records')) даёт 'records_Тест'
+  function userKey(name) {
+    const user = localStorage.getItem('currentUser') || 'гость';
+    return name + '_' + user;
+  }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://vjasqbtooynvizbilpvh.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_xMXgRw8Np7JWFZe4FsjDEg_YxfDB_U_';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+</script>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мои тренировки</title>
+</head>
+<body>
+  <div id="auth-box" style="padding: 10px; background: #efe; margin-bottom: 20px;">
+  <p id="auth-status">Проверяю вход...</p>
+  <div id="auth-forms">
+    <input type="email" id="auth-email" placeholder="почта">
+    <input type="password" id="auth-password" placeholder="пароль, минимум 6 символов">
+    <button type="button" id="auth-register">Регистрация</button>
+    <button type="button" id="auth-login">Войти</button>
+  </div>
+  <button type="button" id="auth-logout" style="display: none;">Выйти</button>
+</div>
+
+<script>
+  (async function () {
+    const status = document.getElementById('auth-status');
+    const emailInput = document.getElementById('auth-email');
+    const passwordInput = document.getElementById('auth-password');
+    const forms = document.getElementById('auth-forms');
+    const logoutButton = document.getElementById('auth-logout');
+
+    // Показываем, вошёл человек или нет
+    function showState(session) {
+      if (session) {
+        status.textContent = 'Ты вошёл как: ' + session.user.email;
+        forms.style.display = 'none';
+        logoutButton.style.display = 'inline';
+      } else {
+        status.textContent = 'Ты не вошёл в аккаунт.';
+        forms.style.display = 'block';
+        logoutButton.style.display = 'none';
+      }
+    }
+
+    // Берём почту и пароль из полей
+    function getCredentials() {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      if (email === '' || password === '') {
+        alert('Напиши почту и пароль');
+        return null;
+      }
+      return { email: email, password: password };
+    }
+
+    // Кнопка «Регистрация»
+    document.getElementById('auth-register').addEventListener('click', async function () {
+      const creds = getCredentials();
+      if (!creds) return;
+
+      const { data, error } = await supabaseClient.auth.signUp(creds);
+      if (error) {
+        alert('Ошибка регистрации: ' + error.message);
+        return;
+      }
+      if (data.session) {
+        showState(data.session);
+      } else {
+        alert('Аккаунт создан. Открой почту, нажми ссылку и потом войди.');
+      }
+    });
+
+    // Кнопка «Войти»
+    document.getElementById('auth-login').addEventListener('click', async function () {
+      const creds = getCredentials();
+      if (!creds) return;
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword(creds);
+      if (error) {
+        alert('Не получилось войти: ' + error.message);
+        return;
+      }
+      showState(data.session);
+    });
+
+    // Кнопка «Выйти»
+    logoutButton.addEventListener('click', async function () {
+      await supabaseClient.auth.signOut();
+      showState(null);
+    });
+
+    // При открытии страницы проверяем, есть ли уже вход
+    const { data } = await supabaseClient.auth.getSession();
+    showState(data.session);
+  })();
+</script>
+  
+  
+</script>
+  <h1>Привет! Это приложение для тренировок</h1>
+  <p>Скоро здесь появятся упражнения.
+    <h2>Группы мышц</h2>
+
+<section>
+  <h3>Грудь</h3>
+  <ul>
+    <li>Жим лёжа</li>
+    <li>Отжимания</li>
+  </ul>
+</section>
+
+<section>
+  <h3>Спина</h3>
+  <ul>
+    <li>Подтягивания</li>
+    <li>Тяга гантели в наклоне</li>
+  </ul>
+</section>
+
+<section>
+  <h3>Ноги</h3>
+  <ul>
+    <li>Приседания</li>
+    <li>Выпады</li>
+  </ul>
+</section>
+
+<section>
+  <h3>Плечи</h3>
+  <ul>
+    <li>Жим гантелей сидя</li>
+    <li>Подъём гантелей в стороны</li>
+  </ul>
+</section>
+
+<section>
+  <h3>Руки</h3>
+  <ul>
+    <li>Сгибание рук с гантелями</li>
+    <li>Разгибание рук на блоке</li>
+  </ul>
+</section>
+
+<section>
+  <h3>Пресс</h3>
+  <ul>
+    <li>Скручивания</li>
+    <li>Планка</li>
+  </ul>
+</section>
+  </p>
+
+<h2>Тренировочные планы</h2>
+<div>
+  <label>
+    Название плана:
+    <input type="text" id="cloud-plan-name" placeholder="например, День груди">
+  </label>
+  <p>Отметь упражнения для плана:</p>
+  <div id="cloud-plan-exercises"></div>
+  <br>
+  <button type="button" id="cloud-plan-save">Сохранить план</button>
+</div>
+
+<h3>Мои планы</h3>
+<div id="cloud-plans-list"></div>
+
+<script>
+  (async function () {
+    const exerciseNames = [
+      'Жим лёжа', 'Отжимания', 'Подтягивания', 'Тяга гантели в наклоне',
+      'Приседания', 'Выпады', 'Жим гантелей сидя', 'Подъём гантелей в стороны',
+      'Сгибание рук с гантелями', 'Разгибание рук на блоке', 'Скручивания', 'Планка'
+    ];
+
+    const nameInput = document.getElementById('cloud-plan-name');
+    const exercisesBox = document.getElementById('cloud-plan-exercises');
+    const saveButton = document.getElementById('cloud-plan-save');
+    const plansBox = document.getElementById('cloud-plans-list');
+
+    // Создаём галочку для каждого упражнения
+    exerciseNames.forEach(function (name) {
+      const label = document.createElement('label');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.value = name;
+      label.appendChild(checkbox);
+      label.appendChild(document.createTextNode(' ' + name));
+      exercisesBox.appendChild(label);
+      exercisesBox.appendChild(document.createElement('br'));
+    });
+
+    // Загружаем планы из облака
+    async function loadPlans() {
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      if (!sessionData.session) {
+        plansBox.textContent = 'Войди в аккаунт, чтобы видеть планы.';
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from('plans')
+        .select('*')
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        plansBox.textContent = 'Ошибка загрузки планов: ' + error.message;
+        return;
+      }
+
+      plansBox.innerHTML = '';
+      if (data.length === 0) {
+        plansBox.textContent = 'Планов пока нет.';
+        return;
+      }
+
+      data.forEach(function (plan) {
+        const block = document.createElement('section');
+
+        const title = document.createElement('h4');
+        title.textContent = plan.name;
+
+        const items = document.createElement('ul');
+        plan.exercises.forEach(function (exercise) {
+          const li = document.createElement('li');
+          li.textContent = exercise;
+          items.appendChild(li);
+        });
+
+        block.appendChild(title);
+        block.appendChild(items);
+        plansBox.appendChild(block);
+      });
+    }
+
+    // Кнопка «Сохранить план»
+    saveButton.addEventListener('click', async function () {
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      if (!sessionData.session) {
+        alert('Сначала войди в аккаунт');
+        return;
+      }
+
+      const name = nameInput.value.trim();
+      const checked = exercisesBox.querySelectorAll('input[type="checkbox"]:checked');
+
+      if (name === '') {
+        alert('Напиши название плана');
+        return;
+      }
+      if (checked.length === 0) {
+        alert('Отметь хотя бы одно упражнение');
+        return;
+      }
+
+      const selected = [];
+      checked.forEach(function (box) {
+        selected.push(box.value);
+      });
+
+      // user_id заполняется сам, как в таблице записей
+      const { error } = await supabaseClient.from('plans').insert({
+        name: name,
+        exercises: selected
+      });
+
+      if (error) {
+        alert('Ошибка сохранения: ' + error.message);
+        return;
+      }
+
+      nameInput.value = '';
+      checked.forEach(function (box) {
+        box.checked = false;
+      });
+      loadPlans();
+    });
+
+    // Обновляем список при входе и выходе
+    supabaseClient.auth.onAuthStateChange(function () {
+      loadPlans();
+    });
+
+    loadPlans();
+  })();
+</script>
+<h2>Дневник тренировок</h2>
+<div>
+  <select id="cloud-exercise">
+  <option>Жим лёжа</option>
+  <option>Отжимания</option>
+  <option>Подтягивания</option>
+  <option>Тяга гантели в наклоне</option>
+  <option>Приседания</option>
+  <option>Выпады</option>
+  <option>Жим гантелей сидя</option>
+  <option>Подъём гантелей в стороны</option>
+  <option>Сгибание рук с гантелями</option>
+  <option>Разгибание рук на блоке</option>
+  <option>Скручивания</option>
+  <option>Планка</option>
+</select>
+  <input type="number" id="cloud-weight" placeholder="вес, кг">
+  <input type="number" id="cloud-reps" placeholder="повторения">
+  <button type="button" id="cloud-add">Добавить запись</button>
+</div>
+<ul id="cloud-list"></ul>
+
+<script>
+  (async function () {
+    const cloudList = document.getElementById('cloud-list');
+    const exerciseSelect = document.getElementById('cloud-exercise');
+    const weightField = document.getElementById('cloud-weight');
+    const repsField = document.getElementById('cloud-reps');
+
+    // Показываем записи из облака, но только если пользователь вошёл
+    async function loadCloudRecords() {
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      if (!sessionData.session) {
+        cloudList.textContent = 'Войди в аккаунт, чтобы видеть облачные записи.';
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from('records')
+        .select('*')
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        cloudList.textContent = 'Ошибка загрузки: ' + error.message;
+        return;
+      }
+
+      cloudList.innerHTML = '';
+      if (data.length === 0) {
+        cloudList.textContent = 'Облачных записей пока нет.';
+        return;
+      }
+
+      data.forEach(function (r) {
+        const item = document.createElement('li');
+        item.textContent = r.record_date + ' — ' + r.exercise + ': ' + r.weight + ' кг × ' + r.reps;
+        cloudList.appendChild(item);
+      });
+    }
+
+    // Кнопка «Сохранить в облако»
+    document.getElementById('cloud-add').addEventListener('click', async function () {
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      if (!sessionData.session) {
+        alert('Сначала войди в аккаунт');
+        return;
+      }
+
+      if (weightField.value === '' || repsField.value === '') {
+        alert('Введи вес и повторения');
+        return;
+      }
+
+      // user_id заполняется сам, потому что в таблице стоит правило по умолчанию
+      const { error } = await supabaseClient.from('records').insert({
+        exercise: exerciseSelect.value,
+        weight: Number(weightField.value),
+        reps: Number(repsField.value),
+        record_date: new Date().toLocaleDateString('ru-RU')
+      });
+
+      if (error) {
+        alert('Ошибка сохранения: ' + error.message);
+        return;
+      }
+
+      weightField.value = '';
+      repsField.value = '';
+      loadCloudRecords();
+    });
+
+    // Обновляем список, когда человек входит или выходит
+    supabaseClient.auth.onAuthStateChange(function () {
+      loadCloudRecords();
+    });
+
+    loadCloudRecords();
+  })();
+</script>
+<h2>История прогресса</h2>
+<div id="cloud-history"></div>
+
+<script>
+  (async function () {
+    const historyBox = document.getElementById('cloud-history');
+
+    // Загружаем записи из облака и строим историю
+    async function loadHistory() {
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      if (!sessionData.session) {
+        historyBox.textContent = 'Войди в аккаунт, чтобы видеть историю.';
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from('records')
+        .select('*')
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        historyBox.textContent = 'Ошибка загрузки истории: ' + error.message;
+        return;
+      }
+
+      historyBox.innerHTML = '';
+      if (data.length === 0) {
+        historyBox.textContent = 'Истории пока нет.';
+        return;
+      }
+
+      // Раскладываем записи по кучкам: одна кучка на упражнение
+      const groups = {};
+      data.forEach(function (r) {
+        if (!groups[r.exercise]) {
+          groups[r.exercise] = [];
+        }
+        groups[r.exercise].push(r);
+      });
+
+      // Для каждого упражнения делаем блок с рекордом
+      Object.keys(groups).forEach(function (name) {
+        const list = groups[name];
+
+        // Ищем запись с самым большим весом
+        let best = list[0];
+        list.forEach(function (r) {
+          if (Number(r.weight) > Number(best.weight)) {
+            best = r;
+          }
+        });
+
+        const block = document.createElement('section');
+        const title = document.createElement('h3');
+        title.textContent = name + ' (записей: ' + list.length + ')';
+
+        const bestText = document.createElement('p');
+        bestText.textContent = 'Рекорд: ' + best.weight + ' кг × ' + best.reps + ' (' + best.record_date + ')';
+
+        block.appendChild(title);
+        block.appendChild(bestText);
+        historyBox.appendChild(block);
+      });
+    }
+
+    // Следим за списком «Облачные записи».
+    // Когда в нём что-то меняется (новая запись или вход), история обновляется сама.
+    const cloudList = document.getElementById('cloud-list');
+    const observer = new MutationObserver(function () {
+      loadHistory();
+    });
+    observer.observe(cloudList, { childList: true });
+
+    // Обновляем историю при входе и выходе
+    supabaseClient.auth.onAuthStateChange(function () {
+      loadHistory();
+    });
+
+    // Показываем историю сразу при открытии страницы
+    loadHistory();
+  })();
+</script>
+</body>
+</html>
